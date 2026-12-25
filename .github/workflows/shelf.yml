@@ -1,0 +1,35 @@
+name: 주간 책장
+on:
+  schedule: [{ cron: '40 1 * * 1,2' }]      # 월·화 한국시각 오전 10시 40분
+  workflow_dispatch:
+  push: { branches: [main] }
+permissions: { contents: write, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: false }
+jobs:
+  shelf:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: npm test
+      - name: 새 주 받기
+        run: npm run receive
+        env: { GENRANK_API_KEY: '${{ secrets.GENRANK_API_KEY }}' }
+        continue-on-error: true            # 못 받으면 지난주 책장을 그대로 둔다
+      - name: 받은 주 저장
+        run: |
+          git config user.name shelf && git config user.email shelf@users.noreply.github.com
+          git add data/weeks
+          git diff --cached --quiet || (git commit -m "새 주 책장" && git push)
+      - id: pages
+        uses: actions/configure-pages@v5
+      - run: npm run make && pip install pillow && python scripts/og.py
+        env: { SITE_URL: '${{ steps.pages.outputs.base_url }}/' }
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+      - id: deploy
+        uses: actions/deploy-pages@v4

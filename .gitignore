@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.try/
+.env
+data/.last-receive.json
+START_HERE.txt
+*.ttf.bak

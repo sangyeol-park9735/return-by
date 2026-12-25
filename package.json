@@ -1,0 +1,13 @@
+{
+  "name": "return-by",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "receive": "node scripts/receive.mjs",
+    "make": "node scripts/make.mjs",
+    "test": "node --test test/*.test.mjs",
+    "open": "node scripts/open.mjs"
+  }
+}
